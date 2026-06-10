@@ -1,0 +1,245 @@
+```html
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quiz - Sistemas Corporativos</title>
+
+<style>
+body{
+    font-family: Arial, sans-serif;
+    background:#f4f6f9;
+    margin:0;
+    padding:20px;
+}
+
+.container{
+    max-width:1000px;
+    margin:auto;
+    background:white;
+    padding:25px;
+    border-radius:10px;
+    box-shadow:0 0 15px rgba(0,0,0,0.1);
+}
+
+h1{
+    text-align:center;
+    color:#003366;
+}
+
+.progress-container{
+    width:100%;
+    background:#ddd;
+    border-radius:10px;
+    margin:20px 0;
+}
+
+.progress-bar{
+    height:25px;
+    width:0%;
+    background:#28a745;
+    border-radius:10px;
+    text-align:center;
+    color:white;
+    font-weight:bold;
+}
+
+.question{
+    margin-bottom:20px;
+    padding:15px;
+    border-left:5px solid #003366;
+    background:#f8f9fa;
+}
+
+.question h3{
+    margin-top:0;
+}
+
+button{
+    background:#003366;
+    color:white;
+    border:none;
+    padding:12px 20px;
+    border-radius:5px;
+    cursor:pointer;
+    font-size:16px;
+}
+
+button:hover{
+    background:#0055aa;
+}
+
+#resultado{
+    margin-top:25px;
+    padding:20px;
+    border-radius:10px;
+    display:none;
+}
+
+.acerto{
+    color:green;
+    font-weight:bold;
+}
+
+.erro{
+    color:red;
+    font-weight:bold;
+}
+
+#gabarito{
+    margin-top:20px;
+}
+</style>
+
+</head>
+<body>
+
+<div class="container">
+
+<h1>Quiz Verdadeiro ou Falso</h1>
+<h2>Sistemas Corporativos e Sistemas de Informação</h2>
+
+<div class="progress-container">
+    <div class="progress-bar" id="progressBar">0%</div>
+</div>
+
+<form id="quizForm"></form>
+
+<button onclick="corrigirQuiz()">Corrigir Quiz</button>
+
+<div id="resultado"></div>
+
+</div>
+
+<script>
+
+const perguntas = [
+
+["Sistemas Corporativos integram múltiplas áreas e processos da organização.","V"],
+["Todo Sistema de Informação é necessariamente um ERP.","F"],
+["Peopleware corresponde às pessoas que utilizam e operam os sistemas.","V"],
+["O processamento em SI é composto apenas por entrada e saída.","F"],
+["Feedback é fundamental para a melhoria contínua dos processos.","V"],
+["Dados possuem mais valor estratégico que a inteligência de negócios.","F"],
+["Informação é o resultado da organização e contextualização dos dados.","V"],
+["Conhecimento pode ser obtido sem interpretação ou experiência.","F"],
+["BI auxilia a tomada de decisão por meio de indicadores e análises.","V"],
+["CRM é voltado ao relacionamento com clientes.","V"],
+["ERP integra finanças, estoque, compras, vendas e outros processos.","V"],
+["OLTP está associado ao nível operacional.","V"],
+["OLAP é utilizado para análises gerenciais e multidimensionais.","V"],
+["SCADA é um sistema típico do nível estratégico.","F"],
+["MES e PIMS estão relacionados ao ambiente industrial e operacional.","V"],
+["IoT utiliza sensores para coleta de dados em tempo real.","V"],
+["DSS/SAD apoia a tomada de decisão.","V"],
+["BPM trata da gestão e melhoria dos processos de negócio.","V"],
+["Data Warehouse centraliza dados para análise gerencial.","V"],
+["Datamining busca padrões e relações ocultas nos dados.","V"],
+["Cloud Computing elimina totalmente preocupações com segurança.","F"],
+["SaaS é um modelo de software consumido como serviço.","V"],
+["APIs e ETL são mecanismos de integração de sistemas.","V"],
+["Hardware corresponde apenas aos programas instalados no computador.","F"],
+["Netware está relacionado à comunicação e redes.","V"],
+["A evolução histórica passou por CPD, TI, DTI e DTI + IA.","V"],
+["IA Generativa pode apoiar documentação, suporte e automação de processos.","V"],
+["Governança de dados envolve controle de acesso, auditoria e qualidade dos dados.","V"],
+["O objetivo dos sistemas corporativos é dificultar a integração organizacional.","F"],
+["Transformação digital depende da integração entre tecnologia, processos e pessoas.","V"]
+
+];
+
+const form = document.getElementById("quizForm");
+
+perguntas.forEach((p,index)=>{
+
+form.innerHTML += `
+<div class="question">
+<h3>${index+1}. ${p[0]}</h3>
+
+<label>
+<input type="radio" name="q${index}" value="V" onchange="atualizarProgresso()">
+ Verdadeiro
+</label>
+
+<br>
+
+<label>
+<input type="radio" name="q${index}" value="F" onchange="atualizarProgresso()">
+ Falso
+</label>
+
+</div>
+`;
+
+});
+
+function atualizarProgresso(){
+
+let respondidas = 0;
+
+perguntas.forEach((p,index)=>{
+    const marcada = document.querySelector(`input[name="q${index}"]:checked`);
+    if(marcada) respondidas++;
+});
+
+let porcentagem = Math.round((respondidas/perguntas.length)*100);
+
+document.getElementById("progressBar").style.width = porcentagem+"%";
+document.getElementById("progressBar").innerHTML = porcentagem+"%";
+
+}
+
+function corrigirQuiz(){
+
+let acertos = 0;
+let detalhes = "<h3>Gabarito</h3>";
+
+perguntas.forEach((p,index)=>{
+
+const resposta = document.querySelector(`input[name="q${index}"]:checked`);
+
+if(resposta){
+
+if(resposta.value === p[1]){
+
+acertos++;
+
+detalhes += `<p class="acerto">${index+1}. Correta (${p[1]})</p>`;
+
+}else{
+
+detalhes += `<p class="erro">${index+1}. Incorreta - Resposta correta: ${p[1]}</p>`;
+
+}
+
+}else{
+
+detalhes += `<p class="erro">${index+1}. Não respondida - Correta: ${p[1]}</p>`;
+
+}
+
+});
+
+let percentual = ((acertos/perguntas.length)*100).toFixed(1);
+
+const resultado = document.getElementById("resultado");
+
+resultado.style.display = "block";
+
+resultado.innerHTML = `
+<h2>Resultado Final</h2>
+<p><strong>Acertos:</strong> ${acertos} / ${perguntas.length}</p>
+<p><strong>Percentual:</strong> ${percentual}%</p>
+${detalhes}
+`;
+
+resultado.scrollIntoView({behavior:"smooth"});
+
+}
+
+</script>
+
+</body>
+</html>
+```
